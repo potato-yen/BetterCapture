@@ -321,6 +321,18 @@ struct GeneralSettingsView: View {
                 SettingsFooter("Compact replaces the menu bar window with a floating badge that appears when you click the menu bar icon.")
             }
 
+            Section {
+                Picker("Countdown", selection: $settings.countdownDuration) {
+                    ForEach(CountdownDuration.allCases) { duration in
+                        Text(duration.label).tag(duration)
+                    }
+                }
+            } header: {
+                Text("Recording")
+            } footer: {
+                SettingsFooter("Counts down in the menu bar before recording starts. Recordings started from the command line start right away.")
+            }
+
             Section("Output Location") {
                 LabeledContent {
                     HStack {

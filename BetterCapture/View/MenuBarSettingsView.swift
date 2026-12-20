@@ -451,6 +451,13 @@ struct VideoSettingsSection: View {
         VStack(spacing: 0) {
             SectionHeader(title: "Video")
 
+            // Countdown Picker
+            MenuBarExpandablePicker(
+                name: "Countdown",
+                selection: $settings.countdownDuration,
+                options: CountdownDuration.allCases.map { ($0, $0.label) }
+            )
+
             // Content Filter Section
             MenuBarExpandableSection(title: "Content Filter") {
                 MenuBarToggle(name: "Show Cursor", isOn: $settings.showCursor)
