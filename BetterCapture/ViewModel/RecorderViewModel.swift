@@ -196,11 +196,16 @@ final class RecorderViewModel {
 
     /// Presents the system content sharing picker
     func presentPicker() {
+        // Choosing something else to record means the pending recording is no longer wanted
+        countdown.cancel()
         contentPicker.present()
     }
 
     /// Presents the area selection overlay on the display under the cursor
     func presentAreaSelection() async {
+        // Choosing something else to record means the pending recording is no longer wanted
+        countdown.cancel()
+
         // Dismiss any existing border frame so it doesn't overlap the selection overlay
         selectionBorderFrame.dismiss()
 
@@ -274,7 +279,7 @@ final class RecorderViewModel {
 
     /// Starts a new recording session
     func startRecording() async {
-        guard canStartRecording else {
+        guard canStartRecording, let filter = selectedContentFilter else {
             logger.warning("Cannot start recording: no content selected or already recording")
             return
         }
@@ -282,8 +287,9 @@ final class RecorderViewModel {
         // Dismiss the recording overlay if it's still visible
         recordingOverlay.dismiss()
 
-        // Read the selection after the countdown, since it may have changed meanwhile
-        guard await countdown.run(settings.countdownDuration), let filter = selectedContentFilter else { return }
+        // Selecting content cancels the countdown. A picker that was already open can still
+        // change the selection meanwhile, so only record what the countdown was started for.
+        guard await countdown.run(settings.countdownDuration), selectedContentFilter === filter else { return }
 
         let session = RecordingSession(
             id: recordingSessions.makeID(),
