@@ -52,7 +52,7 @@ struct BetterCaptureApp: App {
     }
 }
 
-/// The label shown in the menu bar (icon or duration timer)
+/// The label shown in the menu bar (icon, countdown or duration timer)
 struct MenuBarLabel: View {
     let viewModel: RecorderViewModel
 
@@ -66,6 +66,11 @@ struct MenuBarLabel: View {
             Image(nsImage: MenuBarTimerImage.make(
                 text: viewModel.formattedDuration,
                 recordingDuration: viewModel.recordingDuration
+            ))
+        } else if viewModel.isCountingDown {
+            Image(nsImage: MenuBarCountdownImage.make(
+                secondsLeft: viewModel.countdown.secondsLeft,
+                fractionLeft: viewModel.countdown.fractionLeft
             ))
         } else {
             Image(systemName: "record.circle")

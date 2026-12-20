@@ -135,13 +135,17 @@ final class CompactBadgeCoordinator: NSObject, NSWindowDelegate {
         }
     }
 
-    /// Mirrors ``MenuBarLabel``: record icon, timer while recording, orange pause icon while paused
+    /// Mirrors ``MenuBarLabel``: record icon, countdown ring before recording, timer while recording,
+    /// orange pause icon while paused
     private func updateStatusItemLabel() {
         // Read the state before the guard, so observation keeps tracking it while no item exists
         let isPaused = viewModel.isPaused
         let isRecording = viewModel.isRecording
         let formattedDuration = viewModel.formattedDuration
         let recordingDuration = viewModel.recordingDuration
+        let isCountingDown = viewModel.isCountingDown
+        let countdownSecondsLeft = viewModel.countdown.secondsLeft
+        let countdownFractionLeft = viewModel.countdown.fractionLeft
 
         guard let button = statusItem?.button else { return }
 
@@ -151,6 +155,8 @@ final class CompactBadgeCoordinator: NSObject, NSWindowDelegate {
                 .withSymbolConfiguration(configuration)
         } else if isRecording {
             button.image = MenuBarTimerImage.make(text: formattedDuration, recordingDuration: recordingDuration)
+        } else if isCountingDown {
+            button.image = MenuBarCountdownImage.make(secondsLeft: countdownSecondsLeft, fractionLeft: countdownFractionLeft)
         } else {
             button.image = NSImage(systemSymbolName: "record.circle", accessibilityDescription: "BetterCapture")
         }
