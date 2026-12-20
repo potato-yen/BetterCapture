@@ -56,8 +56,6 @@ final class CompactBadgeCoordinator: NSObject, NSWindowDelegate {
     private var panel: CompactBadgeNSPanel?
     private var statusItem: NSStatusItem?
     private var visibility = CompactBadgeVisibility()
-    private var wasRecording = false
-    private var wasCountingDown = false
     /// The badge's position before it was moved below the status item while recording
     private var idleOrigin: CGPoint?
     /// The panel's last known frame, to keep the badge centered when its width changes
@@ -87,12 +85,7 @@ final class CompactBadgeCoordinator: NSObject, NSWindowDelegate {
             }
         }
 
-        // Tracked apart, since the countdown hands over to the recording without a moment in between
-        if isRecording != wasRecording || isCountingDown != wasCountingDown {
-            visibility.recordingStateDidChange()
-            wasRecording = isRecording
-            wasCountingDown = isCountingDown
-        }
+        visibility.update(isRecording: isRecording, isCountingDown: isCountingDown)
 
         updateStatusItem(for: layoutMode)
         requestPermissionsIfNeeded(for: layoutMode)

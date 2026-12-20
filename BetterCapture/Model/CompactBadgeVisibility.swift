@@ -9,9 +9,11 @@ import Foundation
 ///
 /// The badge starts hidden and behaves like a menu: clicking the menu bar icon
 /// toggles it, and it hides again after an action, on Escape, on a click
-/// elsewhere, or when a recording starts or stops.
+/// elsewhere, or when a recording or its countdown starts or stops.
 struct CompactBadgeVisibility {
     private(set) var isShown = false
+    private var isRecording = false
+    private var isCountingDown = false
 
     func isVisible(layoutMode: LayoutMode) -> Bool {
         layoutMode == .compact && isShown
@@ -27,8 +29,14 @@ struct CompactBadgeVisibility {
         isShown = false
     }
 
-    /// Starting or stopping a recording hides the badge
-    mutating func recordingStateDidChange() {
+    /// Starting or stopping a recording or its countdown hides the badge.
+    ///
+    /// The two are tracked apart, since the countdown hands over to the recording
+    /// without a moment in between where neither is in progress.
+    mutating func update(isRecording: Bool, isCountingDown: Bool) {
+        guard isRecording != self.isRecording || isCountingDown != self.isCountingDown else { return }
+        self.isRecording = isRecording
+        self.isCountingDown = isCountingDown
         isShown = false
     }
 }

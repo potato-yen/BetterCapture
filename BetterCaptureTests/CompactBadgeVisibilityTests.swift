@@ -37,11 +37,61 @@ struct CompactBadgeVisibilityTests {
         #expect(!visibility.isVisible(layoutMode: .compact))
     }
 
-    @Test func recordingStateChangeHides() {
+    @Test func recordingStartHides() {
         var visibility = CompactBadgeVisibility()
         visibility.toggle()
 
-        visibility.recordingStateDidChange()
+        visibility.update(isRecording: true, isCountingDown: false)
+
+        #expect(!visibility.isVisible(layoutMode: .compact))
+    }
+
+    @Test func recordingStopHides() {
+        var visibility = CompactBadgeVisibility()
+        visibility.update(isRecording: true, isCountingDown: false)
+        visibility.toggle()
+
+        visibility.update(isRecording: false, isCountingDown: false)
+
+        #expect(!visibility.isVisible(layoutMode: .compact))
+    }
+
+    @Test func unchangedStateKeepsBadge() {
+        var visibility = CompactBadgeVisibility()
+        visibility.update(isRecording: true, isCountingDown: false)
+        visibility.toggle()
+
+        visibility.update(isRecording: true, isCountingDown: false)
+
+        #expect(visibility.isVisible(layoutMode: .compact))
+    }
+
+    @Test func countdownStartHides() {
+        var visibility = CompactBadgeVisibility()
+        visibility.toggle()
+
+        visibility.update(isRecording: false, isCountingDown: true)
+
+        #expect(!visibility.isVisible(layoutMode: .compact))
+    }
+
+    /// The badge reopened during the countdown hides once the recording takes over
+    @Test func countdownHandingOverToRecordingHides() {
+        var visibility = CompactBadgeVisibility()
+        visibility.update(isRecording: false, isCountingDown: true)
+        visibility.toggle()
+
+        visibility.update(isRecording: true, isCountingDown: false)
+
+        #expect(!visibility.isVisible(layoutMode: .compact))
+    }
+
+    @Test func cancelledCountdownHides() {
+        var visibility = CompactBadgeVisibility()
+        visibility.update(isRecording: false, isCountingDown: true)
+        visibility.toggle()
+
+        visibility.update(isRecording: false, isCountingDown: false)
 
         #expect(!visibility.isVisible(layoutMode: .compact))
     }
