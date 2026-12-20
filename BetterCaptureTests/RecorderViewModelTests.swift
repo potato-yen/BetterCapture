@@ -58,4 +58,24 @@ struct RecorderViewModelTests {
         let viewModel = RecorderViewModel()
         #expect(viewModel.recordingDuration == 0)
     }
+
+    // MARK: - Countdown
+
+    @Test func isNotCountingDownByDefault() {
+        let viewModel = RecorderViewModel()
+        #expect(viewModel.isCountingDown == false)
+    }
+
+    @Test func toggleRecordingCancelsCountdown() async {
+        let viewModel = RecorderViewModel()
+        let countdown = Task { await viewModel.countdown.run(duration: 10) }
+        while !viewModel.isCountingDown {
+            await Task.yield()
+        }
+
+        await viewModel.toggleRecording()
+
+        #expect(await countdown.value == false)
+        #expect(viewModel.isCountingDown == false)
+    }
 }

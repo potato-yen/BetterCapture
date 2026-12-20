@@ -45,6 +45,15 @@ struct MenuBarView: View {
                     }
                 )
                 .padding(.top, 8)
+            } else if viewModel.isCountingDown {
+                MenuBarActionButton(
+                    title: "Cancel Countdown",
+                    systemImage: "\(viewModel.countdown.secondsLeft).circle",
+                    accentColor: .orange
+                ) {
+                    viewModel.countdown.cancel()
+                }
+                .padding(.top, 8)
             } else {
                 MenuBarActionButton(
                     title: "Start Recording",
@@ -64,7 +73,7 @@ struct MenuBarView: View {
 
             // Content Selection
             ContentSelectionButton(viewModel: viewModel) { dismiss() }
-                .disabled(isRecording)
+                .disabled(isRecording || viewModel.isCountingDown)
 
             // Preview thumbnail
             if viewModel.hasContentSelected {
@@ -103,7 +112,7 @@ struct MenuBarView: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, 12)
-                .disabled(isRecording)
+                .disabled(isRecording || viewModel.isCountingDown)
             }
 
             MenuBarDivider()
@@ -153,6 +162,12 @@ struct MenuBarView: View {
         }
         .frame(width: 320)
         .background(.ultraThinMaterial)
+        // Get out of the way of what is about to be recorded
+        .onChange(of: viewModel.isCountingDown) { _, isCountingDown in
+            if isCountingDown {
+                dismiss()
+            }
+        }
     }
 }
 

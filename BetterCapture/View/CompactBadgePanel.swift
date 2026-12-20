@@ -56,6 +56,7 @@ final class CompactBadgeCoordinator: NSObject, NSWindowDelegate {
     private var panel: CompactBadgeNSPanel?
     private var statusItem: NSStatusItem?
     private var visibility = CompactBadgeVisibility()
+    /// Whether a recording or its countdown was in progress, to hide the badge when either starts or ends
     private var wasRecording = false
     /// The badge's position before it was moved below the status item while recording
     private var idleOrigin: CGPoint?
@@ -79,7 +80,7 @@ final class CompactBadgeCoordinator: NSObject, NSWindowDelegate {
 
     private func observeState() {
         let (layoutMode, isRecording) = withObservationTracking {
-            (viewModel.settings.layoutMode, viewModel.isRecording)
+            (viewModel.settings.layoutMode, viewModel.isRecording || viewModel.isCountingDown)
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in
                 self?.observeState()

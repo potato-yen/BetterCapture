@@ -7,7 +7,8 @@ import SwiftUI
 
 /// The draggable, pill-shaped badge shown in the compact layout.
 ///
-/// Shows the main actions while idle, and stop and pause while recording.
+/// Shows the main actions while idle, a cancel button during the countdown,
+/// and stop and pause while recording.
 /// It lives in a floating panel, see ``CompactBadgeCoordinator``.
 /// Like a menu, it hides after an action.
 ///
@@ -26,6 +27,8 @@ struct CompactBadgeView: View {
         HStack(spacing: 8) {
             if viewModel.isRecording {
                 CompactBadgeRecordingControls(viewModel: viewModel, hide: hide)
+            } else if viewModel.isCountingDown {
+                CompactBadgeCountdownControls(viewModel: viewModel, hide: hide)
             } else {
                 CompactBadgeIdleControls(viewModel: viewModel, hide: hide)
             }
@@ -109,6 +112,24 @@ private struct CompactBadgeIdleControls: View {
                 await viewModel.presentAreaSelection()
             }
         }
+    }
+}
+
+// MARK: - Countdown Controls
+
+/// Cancels the countdown, showing the seconds left
+private struct CompactBadgeCountdownControls: View {
+    let viewModel: RecorderViewModel
+    let hide: () -> Void
+
+    var body: some View {
+        Button {
+            hide()
+            viewModel.countdown.cancel()
+        } label: {
+            CompactBadgeTile(title: "Cancel", systemImage: "\(viewModel.countdown.secondsLeft).circle", tint: .orange)
+        }
+        .help("Cancel Countdown")
     }
 }
 

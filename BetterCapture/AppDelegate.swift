@@ -114,7 +114,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case "toggle", "toggle-copy":
             let copyToClipboard = url.host == "toggle-copy"
             Task {
-                if viewModel.isRecording {
+                if viewModel.isCountingDown {
+                    viewModel.countdown.cancel()
+                } else if viewModel.isRecording {
                     await viewModel.stopRecording(copyToClipboard: copyToClipboard)
                 } else {
                     switch ContentSelectionMode.current {

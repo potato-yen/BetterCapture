@@ -62,7 +62,12 @@ final class RecorderViewModel {
     }
 
     var canStartRecording: Bool {
-        selectedContentFilter != nil && state == .idle
+        selectedContentFilter != nil && state == .idle && !isCountingDown
+    }
+
+    /// Whether the countdown before a menu bar recording is running
+    var isCountingDown: Bool {
+        countdown.isRunning
     }
 
     var hasContentSelected: Bool {
@@ -95,6 +100,8 @@ final class RecorderViewModel {
     let notificationService: NotificationService
     let permissionService: PermissionService
     let audioLevelMonitor: AudioLevelMonitor
+    /// The countdown before a menu bar recording starts
+    let countdown = RecordingCountdown()
     /// Every recording, including those started from the command line
     let recordingSessions = RecordingSessionStore()
     private let contentPicker = ContentPicker()
@@ -148,7 +155,9 @@ final class RecorderViewModel {
     /// Toggles the recording state. If no content is selected, triggers the appropriate
     /// selection flow based on the user's content selection mode preference.
     func toggleRecording() async {
-        if isRecording {
+        if isCountingDown {
+            countdown.cancel()
+        } else if isRecording {
             await stopRecording()
         } else if hasContentSelected {
             await startRecording()
@@ -265,13 +274,16 @@ final class RecorderViewModel {
 
     /// Starts a new recording session
     func startRecording() async {
-        guard canStartRecording, let filter = selectedContentFilter else {
+        guard canStartRecording else {
             logger.warning("Cannot start recording: no content selected or already recording")
             return
         }
 
         // Dismiss the recording overlay if it's still visible
         recordingOverlay.dismiss()
+
+        // Read the selection after the countdown, since it may have changed meanwhile
+        guard await countdown.run(settings.countdownDuration), let filter = selectedContentFilter else { return }
 
         let session = RecordingSession(
             id: recordingSessions.makeID(),
